@@ -21,5 +21,5 @@ class Eargasm3(nn.Module):
 
         x = self.output_layer(x)
         log_prob = log_softmax(x, dim=-1)
-        
+
         return log_prob, vq_loss

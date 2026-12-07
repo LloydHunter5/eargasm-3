@@ -10,6 +10,7 @@ setuptools==84.2.1
 sympy==1.14.0
 torch==2.15.0
 torchaudio==2.11.1
+torchcodec==1.0.0
 torchinfo==1.8.0
 torchvision==0.29.2
 typing_extensions==4.16.0

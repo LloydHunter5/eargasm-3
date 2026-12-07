@@ -31,5 +31,5 @@ def decode_ctc_loss(log_probs_batch, tokenizer, blank_token):
     return decoded_texts
 
 def calc_total_loss(log_probs, target, blank_token, vq_loss, step, warmup_steps=1000):
-    vq_loss_weight = max(0.5, 10.0 - (9.5) * steps / warmup_steps)
+    vq_loss_weight = max(0.5, 10.0 - (9.5) * step / warmup_steps)
     return run_ctc_loss(log_probs, target, blank_token) + vq_loss_weight * vq_loss
