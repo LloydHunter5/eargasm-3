@@ -6,17 +6,17 @@ import numpy as np
 # Encodes positional data using sin & cos as described in the Attention is All You Need paper
 class SinusoidalEncoder(nn.Module):
     def __init__(self, embed_size, max_sequence_length=10000):
-        super.__init__()
+        super().__init__()
 
-        position = np.arrange(0, max_sequence_length).unsqueeze(1)
+        position = torch.arange(0, max_sequence_length).unsqueeze(1)
         # pos / 10000^{2i/d_model}
-        div_term = np.exp(np.arrange(0, embed_size, 2) * (np.log(10000.0) / embed_size)
+        div_term = torch.exp(torch.arange(0, embed_size, 2) * (np.log(10000.0) / embed_size))
         
-        pe = np.zeros(max_sequence_length, embed_size)
+        pe = torch.zeros(max_sequence_length, embed_size)
         # even terms
-        pe[:,::2] = np.sin(position / div_term)
+        pe[:,::2] = torch.sin(position / div_term)
         # odd terms
-        pe[:,1::2] = np.cos(position / div_term)
+        pe[:,1::2] = torch.cos(position / div_term)
 
         # done so that the embedding isn't considered by gradient calculations
         self.register_buffer("positional_embedding", pe)
@@ -24,12 +24,12 @@ class SinusoidalEncoder(nn.Module):
     # takes a sequence and attatches its positional embedding to the end
     def forward(self, x):
         seq_len = x.size(1)
-        return x + self.positional_embedding[:seq_len, :]
+        return x + self.positional_embedding[:seq_len, :] # type: ignore
 
 
 class FeedForward(nn.Module):
     def __init__(self, embed_size, dropout=0.2):
-        super.__init__()
+        super().__init__()
         hl_size = embed_size * 4
         self.model = nn.Sequential(
             nn.Linear(embed_size, hl_size),
@@ -45,7 +45,7 @@ class FeedForward(nn.Module):
 class AttentionModule(nn.Module):
     # This will use a multi-head attention structure with params we give it
     def __init__(self, embed_size, num_heads, dropout=0.2):
-        super.__init()
+        super().__init__()
         # this could be replaced with our own MultiheadAttention implementation, but leaving this as-is for now
         self.attn = nn.MultiheadAttention(embed_size, num_heads, dropout)
         self.feed_forward = FeedForward(embed_size, dropout)
@@ -64,7 +64,7 @@ class TransformerEncoder(nn.Module):
     # This combines the feed-forward and self attention modules into one step
         
     def __init__(self, embed_size, num_heads, num_layers, dropout, max_seq_length=10000):
-        super.__init__()
+        super().__init__()
 
         self.positional_encoder = SinusoidalEncoder(embed_size, max_seq_length)
         self.attn_layers = nn.ModuleList(
@@ -78,5 +78,3 @@ class TransformerEncoder(nn.Module):
         for layer in self.attn_layers:
             x = layer(x)
         return x
-        
-        
