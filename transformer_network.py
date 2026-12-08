@@ -5,12 +5,12 @@ import numpy as np
 
 # Encodes positional data using sin & cos as described in the Attention is All You Need paper
 class SinusoidalEncoder(nn.Module):
-    def __init__(self, embed_size, max_sequence_length=10000):
+    def __init__(self, embed_size, max_sequence_length=100000):
         super().__init__()
 
         position = torch.arange(0, max_sequence_length).unsqueeze(1)
         # pos / 10000^{2i/d_model}
-        div_term = torch.exp(torch.arange(0, embed_size, 2) * (np.log(10000.0) / embed_size))
+        div_term = torch.exp(torch.arange(0, embed_size, 2) * (np.log(max_sequence_length) / embed_size))
         
         pe = torch.zeros(max_sequence_length, embed_size)
         # even terms
@@ -47,16 +47,18 @@ class AttentionModule(nn.Module):
     def __init__(self, embed_size, num_heads, dropout=0.2):
         super().__init__()
         # this could be replaced with our own MultiheadAttention implementation, but leaving this as-is for now
-        self.attn = nn.MultiheadAttention(embed_size, num_heads, dropout)
+        self.attn = nn.MultiheadAttention(embed_size, num_heads, dropout, batch_first=True)
+        self.attn_dropout = nn.Dropout(dropout)
+        self.ff_dropout = nn.Dropout(dropout)
         self.feed_forward = FeedForward(embed_size, dropout)
         self.attn_norm = nn.LayerNorm(embed_size)
         self.ff_norm = nn.LayerNorm(embed_size)
-        
+
     def forward(self, x):
-        attn_out, _ = self.attn(query=x, key=x, value=x)
-        attn_norm = self.attn_norm(attn_out + x)
+        attn_out, _ = self.attn(query=x, key=x, value=x, need_weights=False)
+        attn_norm = self.attn_norm(self.attn_dropout(attn_out) + x)
         ff_out = self.feed_forward(attn_norm)
-        ff_norm = self.ff_norm(ff_out + attn_norm)
+        ff_norm = self.ff_norm(self.ff_dropout(ff_out) + attn_norm)
         return ff_norm
 
 

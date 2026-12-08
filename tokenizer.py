@@ -3,7 +3,7 @@ import torch
 
 class Tokenizer():
     def __init__(self, char_set=list("ABCDEFGHIJKLMNOPQRSTUVWXYZ ")) -> None:
-        self.char_set = char_set + ['_']
+        self.char_set = char_set + ['']
         self.char_to_token = {}
         self.blank_token = len(char_set)
 
@@ -27,7 +27,5 @@ class Tokenizer():
             if token != prev:
                 prev = token
                 char = self.char_set[token]
-                if char == ' ':
-                    char = "-"
                 text += char
         return text
