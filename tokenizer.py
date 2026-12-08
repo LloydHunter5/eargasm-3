@@ -1,12 +1,11 @@
 import torch
 
 
-CHAR_SET = list("ABCDEFGHIJKLMNOPQRSTUVWXYZ ") + ['']
-
 class Tokenizer():
-    def __init__(self, char_set=list("ABCDEFGHIJKLMNOPQRSTUVWXYZ ")+['']) -> None:
-        self.char_set = char_set
+    def __init__(self, char_set=list("ABCDEFGHIJKLMNOPQRSTUVWXYZ ")) -> None:
+        self.char_set = char_set + ['_']
         self.char_to_token = {}
+        self.blank_token = len(char_set)
 
         for i,c in enumerate(char_set):
             self.char_to_token[c] = i
@@ -19,3 +18,16 @@ class Tokenizer():
                 continue
             tokens.append(self.char_to_token[c])
         return torch.Tensor(tokens)
+
+    def decode(self, seq):
+        text = ""
+        prev = -1
+        for token in seq:
+            token = int(token)
+            if token != prev:
+                prev = token
+                char = self.char_set[token]
+                if char == ' ':
+                    char = "-"
+                text += char
+        return text

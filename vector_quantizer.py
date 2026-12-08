@@ -11,16 +11,19 @@ class VectorQuantizer(nn.Module):
         nn.init.uniform_(self.embedding.weight, -0.1, 0.1)
 
     def forward(self, x):
-        distances = torch.cdist(x, self.embedding.weight)
-        encoding_indices = torch.argmin(distances, dim=1)
-        quantized = self.embedding(encoding_indices)
+        waveform, time, dim = x.shape
+        flat_x = x.reshape(waveform * time, dim)
 
-        q_latent_loss = self.loss(quantized + x.detach())
-        e_latent_loss = self.loss(quantized, x)
+        distances = torch.cdist(flat_x, self.embedding.weight, p=2)
+        encoding_indices = torch.argmin(distances, dim=1)
+        quantized = self.embedding(encoding_indices).view(waveform, time, dim)
+
+        q_latent_loss = self.loss(quantized, x.detach())
+        e_latent_loss = self.loss(quantized.detach(), x)
 
         loss = q_latent_loss + self.commitment_cost * e_latent_loss
 
-        quantized = x + (quantized - x).detatch()
+        quantized = x + (quantized - x).detach()
 
         return quantized, loss
 
@@ -32,13 +35,14 @@ class ResidualVectorQuantizer(nn.Module):
         ])
 
     def forward(self, x):
+        residual = x
         out = torch.zeros_like(x)
         out_loss = 0
 
         for codebook in self.codebooks:
-            quantized, loss = codebook(x)
+            quantized, loss = codebook(residual)
             out += quantized
-            x -= quantized
+            residual = residual - quantized # DO NOT replace this with a -= it will not work!
             out_loss += loss
 
         return out, out_loss

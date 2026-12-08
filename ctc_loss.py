@@ -1,6 +1,8 @@
 import torch
 import torch.nn as nn
 
+from tokenizer import Tokenizer
+
 def run_ctc_loss(log_probs, target, blank_token):
     loss_func = nn.CTCLoss(blank=blank_token, zero_infinity=True)
 
@@ -12,17 +14,17 @@ def run_ctc_loss(log_probs, target, blank_token):
     loss = loss_func(input_seq_first, target, input_lengths, target_lengths)
     return loss
 
-def decode_ctc_loss(log_probs_batch, tokenizer, blank_token):
+def decode_ctc_loss(log_probs_batch, tokenizer: Tokenizer):
     pred_ids = log_probs_batch.argmax(dim=-1)
     decoded_texts = []
 
     for seq in pred_ids:
-        prev = blank_token
+        prev = tokenizer.blank_token
         ids = []
 
         # remove duplicates and blank tokens
         for t in seq:
-            if t != prev and t != blank_token:
+            if t != prev and t != tokenizer.blank_token:
                 ids.append(t)
             prev = t
 

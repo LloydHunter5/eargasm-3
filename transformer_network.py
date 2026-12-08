@@ -53,7 +53,7 @@ class AttentionModule(nn.Module):
         self.ff_norm = nn.LayerNorm(embed_size)
         
     def forward(self, x):
-        attn_out = self.attn(query=x, key=x, value=x)
+        attn_out, _ = self.attn(query=x, key=x, value=x)
         attn_norm = self.attn_norm(attn_out + x)
         ff_out = self.feed_forward(attn_norm)
         ff_norm = self.ff_norm(ff_out + attn_norm)
