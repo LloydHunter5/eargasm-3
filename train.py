@@ -25,7 +25,7 @@ print("loading dataset")
 train_data, valid_data = data_processing.load_libre_speach()
 processor = data_processing.DataProcessor(tokenizer)
 
-def train_model(train_data, valid_data, lr=0.0005, batch_size=5, epochs=2000):
+def train_model(train_data, valid_data, lr=0.0005, batch_size=32, epochs=2000):
     optim = torch.optim.Adam(model.parameters(), lr) # momentum isnt real
 
     train_loader = torch.utils.data.DataLoader(train_data, shuffle=True, batch_size=batch_size,collate_fn=processor.collate)

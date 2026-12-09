@@ -13,10 +13,14 @@ class Tokenizer():
     def tokenize(self, text: str) -> torch.Tensor:
         text = text.upper()
         tokens = []
+        prev = ''
         for c in text:
             if c not in self.char_to_token:
                 continue
+            if c == prev:
+                tokens.append(self.blank_token)
             tokens.append(self.char_to_token[c])
+            prev = c
         return torch.Tensor(tokens)
 
     def decode(self, seq):
