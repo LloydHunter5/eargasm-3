@@ -1,7 +1,6 @@
 import torchaudio
 import torch
 from torch import nn
-import torch.nn.functional as F
 
 from tokenizer import Tokenizer
 
@@ -9,8 +8,7 @@ SAMPLE_RATE = 16000
 
 def load_libre_speach(train_size=0.8):
     dataset = torchaudio.datasets.LIBRISPEECH("data",download=True)
-    train_size = int(0.001 * len(dataset))
-    print(train_size)
+    train_size = int(train_size * len(dataset))
     return torch.utils.data.random_split(dataset, [train_size, len(dataset) - train_size])
 
 class DataProcessor:
@@ -21,11 +19,11 @@ class DataProcessor:
         waveforms = []
         transcripts = []
 
-        for waveform, sample_rate, transcript, speaker_id, chapter_id, utterance_id in data:
+        for waveform, sample_rate, transcript, _, _, _ in data:
             # convert to mono
             waveform = waveform.squeeze()
             if waveform.dim() > 1:
-                waveform = waveform[0]#waveform.mean(dim=0)
+                waveform = waveform.mean(dim=0)
 
             # convert sample rate
             if sample_rate != SAMPLE_RATE:

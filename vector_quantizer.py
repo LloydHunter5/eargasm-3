@@ -1,5 +1,6 @@
 import torch
 from torch import nn
+import torch.nn.functional as F
 
 class VectorQuantizer(nn.Module):
     def __init__(self, num_embeddings, embedding_dim, commitment_cost=0.25):
@@ -7,7 +8,7 @@ class VectorQuantizer(nn.Module):
         self.commitment_cost = commitment_cost
 
         self.embedding: nn.Embedding = nn.Embedding(num_embeddings, embedding_dim)
-        self.loss = nn.MSELoss()
+        #self.loss = nn.MSELoss()
         nn.init.uniform_(self.embedding.weight, -0.1, 0.1)
 
     def forward(self, x):
@@ -18,8 +19,8 @@ class VectorQuantizer(nn.Module):
         encoding_indices = torch.argmin(distances, dim=1)
         quantized = self.embedding(encoding_indices).view(waveform, time, dim)
 
-        q_latent_loss = self.loss(quantized, x.detach())
-        e_latent_loss = self.loss(quantized.detach(), x)
+        q_latent_loss = F.mse_loss(quantized, x.detach())
+        e_latent_loss = F.mse_loss(quantized.detach(), x)
 
         loss = q_latent_loss + self.commitment_cost * e_latent_loss
 

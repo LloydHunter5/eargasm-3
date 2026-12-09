@@ -33,7 +33,7 @@ class FeedForward(nn.Module):
         hl_size = embed_size * 4
         self.model = nn.Sequential(
             nn.Linear(embed_size, hl_size),
-            nn.ReLU(),
+            nn.GELU(),
             nn.Dropout(dropout),
             nn.Linear(hl_size, embed_size)
         )
