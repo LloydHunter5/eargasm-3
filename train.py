@@ -58,6 +58,7 @@ def train_model(train_data, valid_data, lr=0.0005, batch_size=32, epochs=2000):
 
         # We calculate validation accuracy by just comparing the string output of the model to the transcript
         # This is probably not the most robust way of doing things, but it's probably fine.
+        model.eval()
         for k, (waveforms, transcripts) in enumerate(valid_loader):
             print(f"calculating validation accuracy={k+1}/{len(valid_loader)}")
             waveforms = waveforms.to(device)
